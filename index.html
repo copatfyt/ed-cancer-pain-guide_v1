@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ED Acute Cancer Pain Calculator & Dosing Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              navy: '#0F2942',
+              navyDark: '#091A2B',
+              teal: '#0F766E',
+              tealDark: '#115E59',
+              tealLight: '#F0FDFA',
+              tealBorder: '#99F6E4',
+              slateLight: '#F1F5F9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header (Institution-Agnostic Clinical Navy/Teal) -->
+  <header class="bg-clinical-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300 truncate">
+          Interactive Step-by-Step Breakthrough Opioid Dosing &amp; Reassessment Tool
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">
+          ED Acute Cancer Pain Calculator &amp; Dosing Guide
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-open-ref"
+          type="button"
+          class="bg-white/10 hover:bg-white/20 active:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-white/20 transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 shrink-0 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Equianalgesic Table</span>
+        </button>
+        <button
+          id="btn-reset"
+          type="button"
+          class="bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg shadow-sm transition"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Stepper -->
+    <div class="bg-clinical-navyDark border-t border-white/10">
+      <div class="max-w-3xl mx-auto px-4 py-2.5">
+        <div id="stepper-container" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-6">
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm border transition-all"></div>
+
+    <!-- =================================================================== -->
+    <!-- STEP 1: TOLERANCE & ORGAN FUNCTION SCREEN                           -->
+    <!-- =================================================================== -->
+    <section id="step-1" class="space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-clinical-teal bg-clinical-tealLight border border-clinical-tealBorder px-2.5 py-1 rounded-md mb-1.5">
+            Step 1 of 4 • Triage &amp; Safety Screen
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">1A. Is the patient Opioid-Tolerant?</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            <strong>Opioid-Tolerant Definition (≥1 week):</strong> Taking ≥60 mg/day PO morphine, ≥30 mg/day PO oxycodone, ≥8 mg/day PO hydromorphone, or ≥25 mcg/hr transdermal fentanyl.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-tolerance="tolerant"
+            class="tolerance-btn text-left p-4 rounded-xl border-2 transition flex flex-col justify-between gap-1.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-base text-slate-900">Opioid-Tolerant</span>
+              <span class="check-indicator w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-bold"></span>
+            </div>
+            <span class="text-xs text-slate-600">Meets criteria above; requires 24-hr baseline PO MEDD calculation.</span>
+          </button>
+
+          <button
+            type="button"
+            data-tolerance="naive"
+            class="tolerance-btn text-left p-4 rounded-xl border-2 transition flex flex-col justify-between gap-1.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-base text-slate-900">Opioid-Naïve</span>
+              <span class="check-indicator w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-bold"></span>
+            </div>
+            <span class="text-xs text-slate-600">No regular baseline opioids (or below threshold). Use standard starting doses.</span>
+          </button>
+        </div>
+
+        <!-- Opioid-Naïve Immediate Starting-Dose Reference Card -->
+        <div id="naive-recommendation-card" class="hidden rounded-xl bg-clinical-tealLight border border-clinical-tealBorder p-4 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="bg-clinical-teal text-white text-xs font-bold px-2 py-0.5 rounded uppercase mt-0.5 shrink-0">Opioid-Naïve</span>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Standard Opioid-Naïve Starting Analgesia</h3>
+              <p class="text-xs text-slate-700 mt-0.5">24-hr MEDD math is not required. Screen organ function below, then proceed directly to bedside reassessment timers.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="bg-white rounded-lg p-3 border border-teal-200">
+              <div class="font-bold text-slate-900">Normal Renal &amp; Hepatic Function</div>
+              <ul class="mt-1.5 space-y-1 text-slate-700">
+                <li>• <strong>Morphine:</strong> 2–4 mg IV q15–30m PRN <em>or</em> 7.5–15 mg PO q4h PRN</li>
+                <li>• <strong>Hydromorphone:</strong> 0.2–0.5 mg IV q15–30m PRN <em>or</em> 2 mg PO q4h PRN</li>
+                <li>• <strong>Fentanyl IV:</strong> 25–50 mcg IV q15–30m PRN</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-lg p-3 border border-teal-200">
+              <div class="font-bold text-slate-900">If AKI / Renal Impairment (CrCl &lt;30)</div>
+              <ul class="mt-1.5 space-y-1 text-slate-700">
+                <li>• <strong>Fentanyl IV (Preferred):</strong> 25–50 mcg IV q15–30m PRN</li>
+                <li>• <strong>Hydromorphone:</strong> 0.2–0.4 mg IV <em>or</em> 1–2 mg PO (monitor closely)</li>
+                <li class="text-red-700 font-semibold">• Avoid Morphine, Codeine, and Tramadol</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 1B: Organ Dysfunction Checkboxes -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">1B. Renal &amp; Hepatic Function Screen</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Select any organ impairment present to trigger metabolite and clearance guardrails.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="organ-option flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition">
+            <input type="checkbox" id="organ-normal" class="mt-1 w-4 h-4 accent-teal-700" checked />
+            <div>
+              <div class="font-bold text-sm sm:text-base text-slate-900">Normal Renal &amp; Hepatic Function</div>
+              <div class="text-xs text-slate-600">CrCl ≥30 mL/min and no clinically significant hepatic dysfunction.</div>
+            </div>
+          </label>
+
+          <label class="organ-option flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition">
+            <input type="checkbox" id="organ-aki" class="mt-1 w-4 h-4 accent-teal-700" />
+            <div>
+              <div class="font-bold text-sm sm:text-base text-slate-900">AKI / Renal Impairment (CrCl &lt;30 mL/min)</div>
+              <div class="text-xs text-slate-600">Acute kidney injury, rapidly rising creatinine, CrCl &lt;30 mL/min, or dialysis-dependent ESRD.</div>
+            </div>
+          </label>
+
+          <label class="organ-option flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition">
+            <input type="checkbox" id="organ-hepatic" class="mt-1 w-4 h-4 accent-teal-700" />
+            <div>
+              <div class="font-bold text-sm sm:text-base text-slate-900">Hepatic Impairment</div>
+              <div class="text-xs text-slate-600">Decompensated cirrhosis, acute liver injury, or impaired synthetic function.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Prominent AKI Clinical Alert -->
+        <div id="aki-alert-box" class="hidden rounded-xl bg-red-50 border-2 border-red-300 p-4 text-xs sm:text-sm space-y-1.5">
+          <div class="font-extrabold text-red-900 flex items-center gap-2">
+            <span class="bg-red-700 text-white text-[11px] font-bold px-2 py-0.5 rounded uppercase">AKI Alert</span>
+            Avoid Morphine in Renal Impairment
+          </div>
+          <p class="text-red-900 leading-relaxed">
+            <strong>Avoid Morphine:</strong> Active glucuronide metabolites (<strong>M3G / M6G</strong>) accumulate in renal failure, causing neurotoxicity, myoclonus, and prolonged respiratory depression. Also avoid Codeine and Tramadol.
+          </p>
+          <p class="text-teal-950 bg-teal-100/80 border border-teal-300 px-3 py-2 rounded-lg font-medium">
+            <strong>Preferred Agents:</strong> <strong>Fentanyl</strong> (hepatic metabolism; no active metabolites) or cautious <strong>Hydromorphone</strong> (monitor for neuroexcitation/myoclonus with repeated high doses).
+          </p>
+        </div>
+
+        <!-- Hepatic Impairment Alert -->
+        <div id="hepatic-alert-box" class="hidden rounded-xl bg-amber-50 border-2 border-amber-300 p-4 text-xs sm:text-sm space-y-1">
+          <div class="font-extrabold text-amber-950 flex items-center gap-2">
+            <span class="bg-amber-600 text-white text-[11px] font-bold px-2 py-0.5 rounded uppercase">Hepatic Alert</span>
+            Reduce Initial Doses &amp; Extend Intervals
+          </div>
+          <p class="text-amber-950 leading-relaxed">
+            Impaired hepatic clearance and increased oral bioavailability elevate drug accumulation risk. <strong>Reduce initial opioid doses by 25–50%</strong> and extend redosing intervals while monitoring closely for sedation.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          id="btn-step1-next"
+          type="button"
+          class="w-full sm:w-auto bg-clinical-navy hover:bg-slate-800 text-white font-bold px-6 py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <span id="step1-next-label">Continue to 24-Hr Opioid Calculator</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 2: 24-HOUR BASELINE OPIOID REGIMEN (PO MEDD CALCULATOR)        -->
+    <!-- =================================================================== -->
+    <section id="step-2" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-clinical-teal bg-clinical-tealLight border border-clinical-tealBorder px-2.5 py-1 rounded-md mb-1">
+            Step 2 of 4 • Baseline Opioid Exposure
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">24-Hour Baseline Opioid Regimen (PO MEDD)</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Enter <strong>every scheduled and PRN opioid</strong> taken over the past 24 hours to compute total 24-hr PO Morphine Equivalent Daily Dose (MEDD).
+          </p>
+        </div>
+
+        <!-- Live Running Total Banner -->
+        <div class="rounded-xl bg-clinical-navy text-white p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Total 24-Hr PO MEDD</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="total-medd-display" class="text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-300">mg PO MEDD</span>
+            </div>
+          </div>
+          <div class="sm:text-right sm:border-l sm:border-white/15 sm:pl-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Standard 10–15% Breakthrough</div>
+            <div class="flex items-baseline sm:justify-end gap-1.5 mt-0.5">
+              <span id="base-bt-medd-display" class="text-xl sm:text-2xl font-extrabold text-teal-200">0 – 0</span>
+              <span class="text-xs font-semibold text-slate-300">mg PO MEDD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Methadone High-Alert Warning Banner -->
+        <div id="methadone-warning" class="hidden rounded-xl bg-red-50 border-2 border-red-300 p-4 text-xs sm:text-sm space-y-1.5">
+          <div class="font-extrabold text-red-900 flex items-center gap-2">
+            <span class="bg-red-700 text-white text-[11px] font-bold px-2 py-0.5 rounded uppercase">High-Alert Opioid</span>
+            Methadone PO Selected — Non-Linear Bidirectional Ratios
+          </div>
+          <p class="text-red-900 leading-relaxed">
+            Methadone exhibits non-linear pharmacokinetics, prolonged/variable half-life (QTc prolongation risk), and bidirectional conversion ratios that depend on baseline MEDD and age (e.g., <strong>10:1</strong> for MEDD 60–199 mg &amp; age &lt;65; <strong>20:1</strong> for MEDD &gt;200 mg or age &gt;65 when converting <em>to</em> methadone, which cannot simply be reversed).
+          </p>
+          <p class="font-bold text-red-950">
+            Action: Do not auto-convert methadone linearly. Consult your Palliative Care or Acute Pain service before calculating rotations from methadone.
+          </p>
+        </div>
+
+        <!-- Multi-Row Regimen Builder -->
+        <div id="regimen-rows" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button
+          id="btn-add-opioid"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl border-2 border-dashed border-teal-600/40 text-clinical-teal hover:bg-clinical-tealLight font-bold text-sm transition flex items-center justify-center gap-1.5"
+        >
+          <span>+ Add Opioid (Scheduled or PRN)</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          data-goto="1"
+          class="nav-back-btn px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition"
+        >
+          ← Back
+        </button>
+        <button
+          id="btn-step2-next"
+          type="button"
+          class="flex-1 sm:flex-initial bg-clinical-navy hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition"
+        >
+          Continue to Pain Severity &amp; Target Agent →
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 3: PAIN SEVERITY & TARGET BREAKTHROUGH AGENT                   -->
+    <!-- =================================================================== -->
+    <section id="step-3" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-clinical-teal bg-clinical-tealLight border border-clinical-tealBorder px-2.5 py-1 rounded-md mb-1">
+            Step 3 of 4 • Crisis Escalation &amp; Agent Selection
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">3A. Current Pain Severity</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-severity="crisis"
+            class="severity-btn text-left p-4 rounded-xl border-2 transition space-y-1.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-base text-slate-900">Acute Pain Crisis (Severe, &gt;7/10)</span>
+              <span class="bg-red-100 text-red-800 text-xs font-extrabold px-2 py-0.5 rounded shrink-0">+50–100%</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Escalates the standard 10–15% baseline breakthrough dose by <strong>+50% to +100%</strong> for rapid crisis control.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            data-severity="moderate"
+            class="severity-btn text-left p-4 rounded-xl border-2 transition space-y-1.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-base text-slate-900">Moderate Breakthrough (4–7/10)</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2 py-0.5 rounded shrink-0">10–15% MEDD</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Uses standard <strong>10–15% of 24-hr PO MEDD</strong> (consider +25–50% upward titration if inadequately controlled).
+            </p>
+          </button>
+        </div>
+
+        <!-- Question 3B: Target Breakthrough Medication & Route -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">3B. Target ED Breakthrough Medication &amp; Route</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Select the analgesic formulation you plan to order in the ED.</p>
+          </div>
+
+          <div id="target-drug-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically with AKI safety indicators -->
+          </div>
+        </div>
+
+        <!-- Question 3C: Cross-Tolerance Toggle / Check -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">3C. Incomplete Cross-Tolerance Check</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Is this a <strong>DIFFERENT opioid</strong> than the patient's primary home regimen?
+              </p>
+            </div>
+            <span id="crosstol-autodetect-badge" class="hidden self-start sm:self-center text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+              Auto-detected from Step 2
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-crosstol="yes"
+              class="crosstol-btn text-left p-3.5 rounded-xl border-2 transition space-y-1"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm sm:text-base text-slate-900">Yes — Different Opioid (Rotating)</span>
+                <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2 py-0.5 rounded">↓ 25–50%</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Applies incomplete cross-tolerance reduction: start at <strong>50–75%</strong> of equianalgesic dose (<em>~75% is often appropriate during an acute crisis</em>).
+              </p>
+            </button>
+
+            <button
+              type="button"
+              data-crosstol="no"
+              class="crosstol-btn text-left p-3.5 rounded-xl border-2 transition space-y-1"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm sm:text-base text-slate-900">No — Same Opioid Molecule</span>
+                <span class="bg-teal-100 text-teal-900 text-xs font-extrabold px-2 py-0.5 rounded">100% Equiv</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Same opioid molecule (e.g., PO Hydromorphone → IV Hydromorphone). Full equianalgesic conversion without reduction.
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          data-goto="2"
+          class="nav-back-btn px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition"
+        >
+          ← Back
+        </button>
+        <button
+          id="btn-step3-next"
+          type="button"
+          class="flex-1 sm:flex-initial bg-clinical-navy hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition"
+        >
+          Calculate Breakthrough Dose →
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 4: ACTIONABLE DOSING SUMMARY, MATH & REASSESSMENT LOOP         -->
+    <!-- =================================================================== -->
+    <section id="step-4" class="hidden space-y-5">
+      <!-- Primary Dosing Summary Card -->
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-clinical-navy overflow-hidden">
+        <div class="bg-clinical-navy text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Step 4 of 4 • Actionable Dosing Summary</div>
+            <h2 id="rec-title" class="text-base sm:text-lg font-extrabold">Recommended Single Breakthrough Dose</h2>
+          </div>
+          <span id="rec-badge" class="bg-teal-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md shrink-0">
+            ACUTE CRISIS
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <!-- Large Clinically Rounded Dose Display -->
+          <div class="rounded-xl bg-clinical-tealLight border border-clinical-tealBorder p-4 sm:p-5 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-clinical-teal" id="dose-drug-label">Hydromorphone IV</div>
+            <div id="dose-value-display" class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+              2.5 – 4 mg IV
+            </div>
+            <div id="dose-subtext" class="text-xs sm:text-sm text-slate-600 font-medium">
+              Single breakthrough bolus • Clinically rounded to practical vial/tablet increments
+            </div>
+          </div>
+
+          <!-- Organ / Safety Warnings inside Results -->
+          <div id="result-organ-warnings" class="space-y-2"></div>
+
+          <!-- Transparent 5-Step Math Breakdown -->
+          <div id="math-breakdown-container" class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Step-by-Step Calculation Breakdown</div>
+            <ol id="math-steps-list" class="text-xs sm:text-sm text-slate-800 space-y-1.5 list-decimal list-inside">
+              <!-- Populated dynamically -->
+            </ol>
+          </div>
+
+          <!-- Copy De-Identified Summary Button -->
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-clinical-teal hover:bg-clinical-tealDark active:bg-teal-900 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Copy De-Identified Calculation Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Reassessment Timer & Escalation Protocol Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Bedside Reassessment Timer &amp; Escalation Loop</h3>
+            <p class="text-xs text-slate-600">Aligns bedside nursing reassessment with pharmacologic peak effect.</p>
+          </div>
+          <span id="route-pill" class="self-start sm:self-center bg-clinical-navy text-white text-xs font-bold px-2.5 py-1 rounded-md">IV PUSH</span>
+        </div>
+
+        <div id="timer-protocol-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Populated dynamically for IV vs PO -->
+        </div>
+
+        <!-- Built-in Clickable 15-Min / 30-Min Bedside Countdown Timer -->
+        <div class="rounded-xl bg-slate-900 text-white p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Bedside Reassessment Countdown</div>
+              <div id="timer-status-text" class="text-xs text-slate-300">Select a timer preset after administering dose</div>
+            </div>
+            <div id="countdown-display" class="text-3xl font-mono font-extrabold tracking-wider text-white">
+              15:00
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-timer-15"
+              class="flex-1 sm:flex-initial bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-lg transition"
+            >
+              Start 15-Min Timer
+            </button>
+            <button
+              type="button"
+              id="btn-timer-30"
+              class="flex-1 sm:flex-initial bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-lg transition"
+            >
+              Start 30-Min Timer
+            </button>
+            <button
+              type="button"
+              id="btn-timer-pause"
+              class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-2.5 rounded-lg transition"
+            >
+              Pause / Resume
+            </button>
+            <button
+              type="button"
+              id="btn-timer-clear"
+              class="bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-semibold px-3 py-2.5 rounded-lg transition"
+            >
+              Reset Timer
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed">
+          <strong>Crisis Redose Rule:</strong> If pain remains <strong>&gt;7/10</strong> at peak reassessment and sedation/respiratory status are safe, redose or escalate by <strong>+50–100%</strong> rather than waiting 2–4 hours.
+        </div>
+      </div>
+
+      <!-- Safety & Supportive Care Guardrails -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-slate-900">Supportive Care &amp; Safety Guardrails</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900">Bowel Regimen</div>
+            <p class="text-slate-600 leading-relaxed">
+              Co-prescribe a stimulant laxative (<strong>senna</strong> ± polyethylene glycol) whenever initiating scheduled or discharge opioids unless contraindicated (e.g., mechanical obstruction).
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900">Naloxone Rescue Parameters</div>
+            <p class="text-slate-600 leading-relaxed">
+              Reserve for <strong>true respiratory depression (RR &lt;8 or unarousable)</strong>—not isolated mild sedation. Titrate <strong>0.04 mg IV q2–3 min</strong> to reverse hypoventilation without precipitating acute withdrawal crisis.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Controls -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button
+          id="btn-step4-back"
+          type="button"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition"
+        >
+          ← Adjust Inputs
+        </button>
+        <button
+          id="btn-start-new"
+          type="button"
+          class="w-full sm:w-auto bg-clinical-navy hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition"
+        >
+          Reset Calculator
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Institution-Agnostic Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-3xl mx-auto px-4 py-4 space-y-2 text-xs text-slate-600">
+      <div class="bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-medium">
+        Contact your local <strong>Palliative Care</strong> or <strong>Acute Pain consult service</strong> for complex regimens or refractory crises.
+      </div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        <strong>Educational Clinical Decision-Support Tool</strong> — Verify all calculations and institutional protocols prior to ordering.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Equianalgesic Conversion Reference Modal -->
+  <div id="ref-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-clinical-navy text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Quick Reference</div>
+          <h3 class="text-base font-extrabold">Equianalgesic Opioid Conversion Table</h3>
+        </div>
+        <button id="btn-close-ref" type="button" class="bg-white/15 hover:bg-white/25 text-white rounded-lg px-3 py-1.5 text-xs font-bold">
+          Close ✕
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Opioid</th>
+                <th class="py-2.5 px-3 font-bold">PO Dose</th>
+                <th class="py-2.5 px-3 font-bold">IV Dose</th>
+                <th class="py-2.5 px-3 font-bold">Conversion Factor to PO MEDD</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">Morphine</td>
+                <td class="py-2.5 px-3">30 mg</td>
+                <td class="py-2.5 px-3">10 mg</td>
+                <td class="py-2.5 px-3">PO: <strong>1.0x</strong> &nbsp;|&nbsp; IV: <strong>3.0x</strong> (3:1 PO:IV)</td>
+              </tr>
+              <tr class="bg-slate-50/60">
+                <td class="py-2.5 px-3 font-bold text-slate-900">Oxycodone</td>
+                <td class="py-2.5 px-3">20 mg</td>
+                <td class="py-2.5 px-3 text-slate-400">—</td>
+                <td class="py-2.5 px-3">PO: <strong>1.5x</strong> (1.5:1 PO Morph:Oxy)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">Hydromorphone</td>
+                <td class="py-2.5 px-3">7.5 mg</td>
+                <td class="py-2.5 px-3">1.5 mg</td>
+                <td class="py-2.5 px-3">PO: <strong>4.0x</strong> &nbsp;|&nbsp; IV: <strong>20.0x</strong> (5:1 PO:IV)</td>
+              </tr>
+              <tr class="bg-slate-50/60">
+                <td class="py-2.5 px-3 font-bold text-slate-900">Fentanyl IV</td>
+                <td class="py-2.5 px-3 text-slate-400">—</td>
+                <td class="py-2.5 px-3">100 mcg <span class="text-slate-500 text-xs">(0.1 mg)</span></td>
+                <td class="py-2.5 px-3">IV mcg: <strong>0.3x</strong> (100 mcg IV = 30 mg PO MEDD)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">Fentanyl Patch</td>
+                <td class="py-2.5 px-3 text-slate-400">Transdermal</td>
+                <td class="py-2.5 px-3 text-slate-400">—</td>
+                <td class="py-2.5 px-3"><strong>2.0x</strong> (1 mcg/hr = 2 mg PO MEDD/24h)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-clinical-tealLight border border-clinical-tealBorder">
+            <div class="font-bold text-clinical-navy mb-1">Dosing &amp; Escalation Rules</div>
+            <ul class="space-y-1 text-slate-700">
+              <li>• <strong>Breakthrough Dose:</strong> 10–15% of 24-hr PO MEDD</li>
+              <li>• <strong>Acute Pain Crisis (&gt;7/10):</strong> Escalate by <strong>+50–100%</strong></li>
+              <li>• <strong>Cross-Tolerance:</strong> Reduce by <strong>25–50%</strong> (start at 50–75% equianalgesic dose)</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">Organ Dysfunction Summary</div>
+            <ul class="space-y-1 text-slate-700">
+              <li>• <strong class="text-teal-700">AKI Preferred:</strong> Fentanyl IV, cautious Hydromorphone</li>
+              <li>• <strong class="text-red-700">AKI Avoid:</strong> Morphine (M3G/M6G), Codeine, Tramadol</li>
+              <li>• <strong class="text-amber-700">Hepatic:</strong> Reduce initial dose 25–50% &amp; extend intervals</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Clinical Reference Data & Exact Conversion Ratios
+    // =========================================================================
+    const HOME_OPIOIDS = [
+      { id: 'morphine_po', label: 'Morphine PO', unit: 'mg / 24hr', factor: 1.0, molecule: 'morphine', note: 'Factor 1.0x (30 mg PO = 30 mg PO MEDD)' },
+      { id: 'morphine_iv', label: 'Morphine IV', unit: 'mg / 24hr', factor: 3.0, molecule: 'morphine', note: 'Factor 3.0x (10 mg IV = 30 mg PO MEDD)' },
+      { id: 'oxycodone_po', label: 'Oxycodone PO', unit: 'mg / 24hr', factor: 1.5, molecule: 'oxycodone', note: 'Factor 1.5x (20 mg PO = 30 mg PO MEDD)' },
+      { id: 'hydromorphone_po', label: 'Hydromorphone PO', unit: 'mg / 24hr', factor: 4.0, molecule: 'hydromorphone', note: 'Factor 4.0x (7.5 mg PO = 30 mg PO MEDD)' },
+      { id: 'hydromorphone_iv', label: 'Hydromorphone IV', unit: 'mg / 24hr', factor: 20.0, molecule: 'hydromorphone', note: 'Factor 20.0x (1.5 mg IV = 30 mg PO MEDD)' },
+      { id: 'fentanyl_patch', label: 'Fentanyl Transdermal Patch', unit: 'mcg/hr active', factor: 2.0, molecule: 'fentanyl', note: 'Factor 2.0x (1 mcg/hr = 2 mg PO MEDD/24hr)' },
+      { id: 'fentanyl_iv', label: 'Fentanyl IV', unit: 'mcg / 24hr', factor: 0.3, molecule: 'fentanyl', note: 'Factor 0.3x (100 mcg [0.1 mg] IV = 30 mg PO MEDD)' },
+      { id: 'methadone_po', label: 'Methadone PO (High-Alert)', unit: 'mg / 24hr', factor: 0, molecule: 'methadone', note: 'Non-linear bidirectional ratios — Consult Palliative Care' }
+    ];
+
+    const TARGET_ANALGESICS = [
+      {
+        id: 'hydromorphone_iv',
+        name: 'Hydromorphone IV',
+        route: 'IV',
+        unit: 'mg',
+        meddDivisor: 20, // 20:1 PO MEDD to IV mg
+        molecule: 'hydromorphone',
+        ratioText: '20:1 (30 mg PO MEDD = 1.5 mg IV)',
+        akiStatus: 'preferred'
+      },
+      {
+        id: 'fentanyl_iv',
+        name: 'Fentanyl IV',
+        route: 'IV',
+        unit: 'mcg',
+        meddDivisor: 0.3, // 300 mcg IV : 30 mg PO MEDD (divide PO MEDD by 0.3)
+        molecule: 'fentanyl',
+        ratioText: '100 mcg IV = 30 mg PO MEDD (÷ 0.3)',
+        akiStatus: 'preferred'
+      },
+      {
+        id: 'morphine_iv',
+        name: 'Morphine IV',
+        route: 'IV',
+        unit: 'mg',
+        meddDivisor: 3, // 3:1 PO MEDD to IV mg
+        molecule: 'morphine',
+        ratioText: '3:1 (30 mg PO MEDD = 10 mg IV)',
+        akiStatus: 'avoid'
+      },
+      {
+        id: 'oxycodone_po',
+        name: 'Oxycodone PO',
+        route: 'PO',
+        unit: 'mg',
+        meddDivisor: 1.5, // 1.5:1 PO MEDD to PO mg
+        molecule: 'oxycodone',
+        ratioText: '1.5:1 (30 mg PO MEDD = 20 mg PO)',
+        akiStatus: 'caution'
+      },
+      {
+        id: 'hydromorphone_po',
+        name: 'Hydromorphone PO',
+        route: 'PO',
+        unit: 'mg',
+        meddDivisor: 4, // 4:1 PO MEDD to PO mg
+        molecule: 'hydromorphone',
+        ratioText: '4:1 (30 mg PO MEDD = 7.5 mg PO)',
+        akiStatus: 'preferred'
+      },
+      {
+        id: 'morphine_po',
+        name: 'Morphine PO',
+        route: 'PO',
+        unit: 'mg',
+        meddDivisor: 1, // 1:1 PO MEDD to PO mg
+        molecule: 'morphine',
+        ratioText: '1:1 (Baseline PO Morphine)',
+        akiStatus: 'avoid'
+      }
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let state = {
+      currentStep: 1,
+      tolerance: 'tolerant', // 'tolerant' | 'naive'
+      organs: {
+        normal: true,
+        aki: false,
+        hepatic: false
+      },
+      regimen: [
+        { id: 1, drugId: 'oxycodone_po', dose: '' }
+      ],
+      nextRowId: 2,
+      severity: 'crisis', // 'crisis' | 'moderate'
+      targetDrugId: 'hydromorphone_iv',
+      crossTolerance: 'yes', // 'yes' | 'no'
+      crossToleranceAutoDetected: false
+    };
+
+    // Bedside Countdown Timer State
+    let timerState = {
+      remainingSeconds: 15 * 60,
+      initialSeconds: 15 * 60,
+      intervalId: null,
+      isRunning: false
+    };
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = message;
+      toast.classList.remove(
+        'hidden',
+        'bg-red-50', 'text-red-800', 'border-red-200',
+        'bg-teal-50', 'text-teal-900', 'border-teal-200',
+        'bg-slate-100', 'text-slate-800', 'border-slate-300'
+      );
+      if (type === 'error') {
+        toast.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+      } else if (type === 'success') {
+        toast.classList.add('bg-teal-50', 'text-teal-900', 'border-teal-200');
+      } else {
+        toast.classList.add('bg-slate-100', 'text-slate-800', 'border-slate-300');
+      }
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
+    }
+
+    function roundClinicalDose(value, targetDrug) {
+      if (value <= 0) return 0;
+      if (targetDrug.unit === 'mcg') {
+        // Practical 25 mcg increments (or 12.5 mcg if very small)
+        if (value < 25) return 12.5;
+        return Math.round(value / 25) * 25;
+      }
+      if (targetDrug.id === 'hydromorphone_iv') {
+        // Practical 0.2 mg increments for IV hydromorphone
+        return Math.max(0.2, Math.round(value / 0.2) * 0.2);
+      }
+      if (targetDrug.id === 'morphine_iv') {
+        // Practical 1 mg increments for IV morphine
+        return Math.max(1, Math.round(value));
+      }
+      if (targetDrug.id === 'oxycodone_po') {
+        // Practical 2.5 mg (if <10) or 5 mg tablet increments
+        if (value < 10) return Math.max(2.5, Math.round(value / 2.5) * 2.5);
+        return Math.round(value / 5) * 5;
+      }
+      if (targetDrug.id === 'hydromorphone_po') {
+        // Practical 1 mg (if <4) or 2 mg tablet increments
+        if (value < 4) return Math.max(1, Math.round(value));
+        return Math.round(value / 2) * 2;
+      }
+      // Morphine PO: 5 mg increments
+      return Math.max(5, Math.round(value / 5) * 5);
+    }
+
+    function formatNumber(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function calculateTotalMEDD() {
+      let total = 0;
+      let hasMethadone = false;
+      state.regimen.forEach(row => {
+        const drug = HOME_OPIOIDS.find(d => d.id === row.drugId);
+        const numericDose = parseFloat(row.dose);
+        if (drug && drug.id === 'methadone_po' && numericDose > 0) {
+          hasMethadone = true;
+        }
+        if (drug && !isNaN(numericDose) && numericDose > 0) {
+          total += numericDose * drug.factor;
+        }
+      });
+      return { total: Math.round(total * 10) / 10, hasMethadone };
+    }
+
+    // =========================================================================
+    // UI Rendering Functions
+    // =========================================================================
+    function renderStepper() {
+      const container = document.getElementById('stepper-container');
+      const steps = [
+        { num: 1, label: '1. Screen' },
+        { num: 2, label: '2. 24h MEDD', disabled: state.tolerance === 'naive' },
+        { num: 3, label: '3. Crisis/Drug', disabled: state.tolerance === 'naive' },
+        { num: 4, label: '4. Order/Timers' }
+      ];
+
+      container.innerHTML = steps.map(s => {
+        const isActive = state.currentStep === s.num;
+        const isCompleted = state.currentStep > s.num && !s.disabled;
+        let classes = 'text-center py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition truncate ';
+        if (s.disabled) {
+          classes += 'bg-white/5 text-white/35 cursor-not-allowed';
+        } else if (isActive) {
+          classes += 'bg-teal-500 text-white shadow-xs cursor-pointer';
+        } else if (isCompleted) {
+          classes += 'bg-white/20 text-white hover:bg-white/30 cursor-pointer';
+        } else {
+          classes += 'bg-white/10 text-slate-300 hover:bg-white/20 cursor-pointer';
+        }
+        return `<button type="button" data-step-nav="${s.num}" ${s.disabled ? 'disabled' : ''} class="${classes}">${s.label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('button[data-step-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.getAttribute('data-step-nav'), 10);
+          if (target <= state.currentStep || target === 4) {
+            goToStep(target);
+          }
+        });
+      });
+    }
+
+    function renderStep1() {
+      document.querySelectorAll('.tolerance-btn').forEach(btn => {
+        const val = btn.getAttribute('data-tolerance');
+        const selected = state.tolerance === val;
+        btn.classList.toggle('border-clinical-teal', selected);
+        btn.classList.toggle('bg-clinical-tealLight', selected);
+        btn.classList.toggle('border-slate-200', !selected);
+        btn.classList.toggle('bg-white', !selected);
+
+        const indicator = btn.querySelector('.check-indicator');
+        if (selected) {
+          indicator.classList.add('border-clinical-teal', 'bg-clinical-teal', 'text-white');
+          indicator.classList.remove('border-slate-300');
+          indicator.textContent = '✓';
+        } else {
+          indicator.classList.remove('border-clinical-teal', 'bg-clinical-teal', 'text-white');
+          indicator.classList.add('border-slate-300');
+          indicator.textContent = '';
+        }
+      });
+
+      const naiveCard = document.getElementById('naive-recommendation-card');
+      const nextLabel = document.getElementById('step1-next-label');
+      if (state.tolerance === 'naive') {
+        naiveCard.classList.remove('hidden');
+        nextLabel.textContent = 'Proceed to Bedside Timers & Safety Guide';
+      } else {
+        naiveCard.classList.add('hidden');
+        nextLabel.textContent = 'Continue to 24-Hr Opioid Calculator';
+      }
+
+      document.getElementById('organ-normal').checked = state.organs.normal;
+      document.getElementById('organ-aki').checked = state.organs.aki;
+      document.getElementById('organ-hepatic').checked = state.organs.hepatic;
+
+      document.querySelectorAll('.organ-option').forEach(label => {
+        const cb = label.querySelector('input[type="checkbox"]');
+        label.classList.toggle('border-clinical-teal', cb.checked);
+        label.classList.toggle('bg-clinical-tealLight/60', cb.checked);
+        label.classList.toggle('border-slate-200', !cb.checked);
+      });
+
+      document.getElementById('aki-alert-box').classList.toggle('hidden', !state.organs.aki);
+      document.getElementById('hepatic-alert-box').classList.toggle('hidden', !state.organs.hepatic);
+    }
+
+    function renderStep2() {
+      const container = document.getElementById('regimen-rows');
+      container.innerHTML = state.regimen.map((row, idx) => {
+        const drug = HOME_OPIOIDS.find(d => d.id === row.drugId) || HOME_OPIOIDS[0];
+        const numericDose = parseFloat(row.dose);
+        const rowMedd = (!isNaN(numericDose) && numericDose > 0) ? Math.round(numericDose * drug.factor * 10) / 10 : 0;
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Opioid Entry #${idx + 1}</span>
+              ${state.regimen.length > 1 ? `
+                <button type="button" data-remove-row="${row.id}" class="text-xs font-semibold text-red-700 hover:text-red-900 px-2 py-0.5 rounded hover:bg-red-50">
+                  Remove
+                </button>
+              ` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-7">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Opioid &amp; Route</label>
+                <select data-row-drug="${row.id}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-clinical-teal">
+                  ${HOME_OPIOIDS.map(opt => `
+                    <option value="${opt.id}" ${opt.id === row.drugId ? 'selected' : ''}>${opt.label}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">24-Hr Total (${drug.unit})</label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                    value="${row.dose}"
+                    data-row-dose="${row.id}"
+                    class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-24 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-clinical-teal"
+                  />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 pointer-events-none">
+                    ${drug.unit}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200/80">
+              <span class="text-slate-500">${drug.note}</span>
+              <span class="row-medd-badge font-bold text-clinical-teal shrink-0 ml-2">
+                ${drug.id === 'methadone_po' ? 'Consult Req' : `= ${formatNumber(rowMedd)} mg MEDD`}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('select[data-row-drug]').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const id = parseInt(e.target.getAttribute('data-row-drug'), 10);
+          const item = state.regimen.find(r => r.id === id);
+          if (item) {
+            item.drugId = e.target.value;
+            syncCrossToleranceDefault();
+            renderStep2();
+          }
+        });
+      });
+
+      container.querySelectorAll('input[data-row-dose]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const id = parseInt(e.target.getAttribute('data-row-dose'), 10);
+          const item = state.regimen.find(r => r.id === id);
+          if (item) {
+            item.dose = e.target.value;
+            updateMeddSummaryOnly();
+          }
+        });
+      });
+
+      container.querySelectorAll('button[data-remove-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.getAttribute('data-remove-row'), 10);
+          state.regimen = state.regimen.filter(r => r.id !== id);
+          syncCrossToleranceDefault();
+          renderStep2();
+        });
+      });
+
+      updateMeddSummaryOnly();
+    }
+
+    function updateMeddSummaryOnly() {
+      const { total, hasMethadone } = calculateTotalMEDD();
+      document.getElementById('total-medd-display').textContent = formatNumber(total);
+      const btLow = Math.round(total * 0.10 * 10) / 10;
+      const btHigh = Math.round(total * 0.15 * 10) / 10;
+      document.getElementById('base-bt-medd-display').textContent = `${formatNumber(btLow)} – ${formatNumber(btHigh)}`;
+      document.getElementById('methadone-warning').classList.toggle('hidden', !hasMethadone);
+
+      state.regimen.forEach(row => {
+        const drug = HOME_OPIOIDS.find(d => d.id === row.drugId);
+        const inp = document.querySelector(`input[data-row-dose="${row.id}"]`);
+        if (inp && drug) {
+          const card = inp.closest('.p-3\\.5');
+          const tag = card ? card.querySelector('.row-medd-badge') : null;
+          const numericDose = parseFloat(row.dose);
+          const rowMedd = (!isNaN(numericDose) && numericDose > 0) ? Math.round(numericDose * drug.factor * 10) / 10 : 0;
+          if (tag) {
+            tag.textContent = drug.id === 'methadone_po' ? 'Consult Req' : `= ${formatNumber(rowMedd)} mg MEDD`;
+          }
+        }
+      });
+    }
+
+    function syncCrossToleranceDefault() {
+      const target = TARGET_ANALGESICS.find(t => t.id === state.targetDrugId);
+      if (!target) return;
+
+      // Determine primary (highest MEDD) home opioid molecule
+      let primaryMolecule = null;
+      let maxMedd = -1;
+      state.regimen.forEach(r => {
+        const doseVal = parseFloat(r.dose);
+        if (!isNaN(doseVal) && doseVal > 0) {
+          const d = HOME_OPIOIDS.find(h => h.id === r.drugId);
+          if (d) {
+            const meddVal = doseVal * d.factor;
+            if (meddVal > maxMedd) {
+              maxMedd = meddVal;
+              primaryMolecule = d.molecule;
+            }
+          }
+        }
+      });
+
+      if (primaryMolecule) {
+        state.crossTolerance = (primaryMolecule === target.molecule) ? 'no' : 'yes';
+        state.crossToleranceAutoDetected = true;
+      } else {
+        state.crossToleranceAutoDetected = false;
+      }
+    }
+
+    function renderStep3() {
+      document.querySelectorAll('.severity-btn').forEach(btn => {
+        const val = btn.getAttribute('data-severity');
+        const selected = state.severity === val;
+        btn.classList.toggle('border-clinical-teal', selected);
+        btn.classList.toggle('bg-clinical-tealLight', selected);
+        btn.classList.toggle('border-slate-200', !selected);
+        btn.classList.toggle('bg-white', !selected);
+      });
+
+      const grid = document.getElementById('target-drug-grid');
+      grid.innerHTML = TARGET_ANALGESICS.map(drug => {
+        const selected = state.targetDrugId === drug.id;
+        const isAkiAvoid = state.organs.aki && drug.akiStatus === 'avoid';
+        const isAkiPreferred = state.organs.aki && drug.akiStatus === 'preferred';
+
+        let badgeHtml = '';
+        if (isAkiAvoid) {
+          badgeHtml = `<span class="bg-red-100 text-red-800 border border-red-300 text-[11px] font-bold px-2 py-0.5 rounded shrink-0">⚠ Avoid in AKI</span>`;
+        } else if (isAkiPreferred) {
+          badgeHtml = `<span class="bg-teal-100 text-teal-900 border border-teal-300 text-[11px] font-bold px-2 py-0.5 rounded shrink-0">✓ Preferred in AKI</span>`;
+        }
+
+        let cardBorderClasses = selected
+          ? 'border-clinical-teal bg-clinical-tealLight'
+          : 'border-slate-200 bg-white hover:border-slate-300';
+        if (isAkiAvoid) {
+          cardBorderClasses = selected
+            ? 'border-red-600 bg-red-50'
+            : 'border-red-200 bg-red-50/40 hover:border-red-300';
+        }
+
+        return `
+          <button
+            type="button"
+            data-target-drug="${drug.id}"
+            class="text-left p-3.5 rounded-xl border-2 transition flex flex-col justify-between gap-1 ${cardBorderClasses}"
+          >
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-bold text-sm sm:text-base ${isAkiAvoid ? 'text-red-950' : 'text-slate-900'}">${drug.name}</span>
+              ${badgeHtml}
+            </div>
+            <span class="text-xs ${isAkiAvoid ? 'text-red-800 font-medium' : 'text-slate-600'}">${drug.ratioText}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-target-drug]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosenId = btn.getAttribute('data-target-drug');
+          const chosenDrug = TARGET_ANALGESICS.find(d => d.id === chosenId);
+          if (state.organs.aki && chosenDrug && chosenDrug.akiStatus === 'avoid') {
+            showToast('Warning: Morphine is flagged to avoid in AKI due to neurotoxic M3G/M6G metabolite accumulation.', 'error');
+          }
+          state.targetDrugId = chosenId;
+          syncCrossToleranceDefault();
+          renderStep3();
+        });
+      });
+
+      const autoBadge = document.getElementById('crosstol-autodetect-badge');
+      autoBadge.classList.toggle('hidden', !state.crossToleranceAutoDetected);
+
+      document.querySelectorAll('.crosstol-btn').forEach(btn => {
+        const val = btn.getAttribute('data-crosstol');
+        const selected = state.crossTolerance === val;
+        btn.classList.toggle('border-clinical-teal', selected);
+        btn.classList.toggle('bg-clinical-tealLight', selected);
+        btn.classList.toggle('border-slate-200', !selected);
+        btn.classList.toggle('bg-white', !selected);
+      });
+    }
+
+    function renderStep4() {
+      const isNaive = state.tolerance === 'naive';
+      const targetDrug = TARGET_ANALGESICS.find(d => d.id === state.targetDrugId) || TARGET_ANALGESICS[0];
+      const { total: medd, hasMethadone } = calculateTotalMEDD();
+
+      const recTitle = document.getElementById('rec-title');
+      const recBadge = document.getElementById('rec-badge');
+      const doseDrugLabel = document.getElementById('dose-drug-label');
+      const doseValueDisplay = document.getElementById('dose-value-display');
+      const doseSubtext = document.getElementById('dose-subtext');
+      const mathContainer = document.getElementById('math-breakdown-container');
+      const mathList = document.getElementById('math-steps-list');
+      const organWarnings = document.getElementById('result-organ-warnings');
+
+      organWarnings.innerHTML = '';
+
+      if (!isNaive && state.organs.aki && targetDrug.akiStatus === 'avoid') {
+        organWarnings.innerHTML += `
+          <div class="rounded-xl bg-red-50 border-2 border-red-300 p-3.5 text-xs sm:text-sm text-red-900">
+            <strong>⚠ AKI Safety Alert:</strong> <strong>${targetDrug.name}</strong> was selected despite AKI/renal impairment (CrCl &lt;30). Morphine produces neurotoxic M3G/M6G metabolites. Strongly consider switching to <strong>Fentanyl IV</strong> or cautious <strong>Hydromorphone</strong>.
+          </div>
+        `;
+      }
+      if (state.organs.hepatic) {
+        organWarnings.innerHTML += `
+          <div class="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs sm:text-sm text-amber-950">
+            <strong>! Hepatic Impairment Caution:</strong> Reduce initial calculated dose by <strong>25–50%</strong> (favor lower end of range) and extend dosing intervals.
+          </div>
+        `;
+      }
+      if (!isNaive && hasMethadone) {
+        organWarnings.innerHTML += `
+          <div class="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs sm:text-sm text-red-900">
+            <strong>⚠ Methadone Included in Home Regimen:</strong> Methadone was excluded from linear MEDD summation due to non-linear bidirectional ratios. Consult your Palliative Care or Acute Pain service for individualized dosing.
+          </div>
+        `;
+      }
+
+      if (isNaive) {
+        recTitle.textContent = 'Opioid-Naïve Starting Analgesia';
+        recBadge.textContent = 'OPIOID-NAÏVE';
+        recBadge.className = 'bg-teal-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md shrink-0';
+        doseDrugLabel.textContent = state.organs.aki
+          ? 'Preferred in AKI: Fentanyl IV or Cautious Hydromorphone'
+          : 'Standard Opioid-Naïve Starting Options';
+        doseValueDisplay.textContent = state.organs.aki
+          ? 'Fentanyl 25–50 mcg IV  |  Hydromorphone 0.2–0.4 mg IV'
+          : 'Morphine 2–4 mg IV  |  Hydromorphone 0.2–0.5 mg IV  |  Fentanyl 25–50 mcg IV';
+        doseValueDisplay.className = 'text-lg sm:text-xl font-extrabold text-slate-900 leading-snug';
+        doseSubtext.textContent = 'PO alternatives (if normal renal function): Morphine 7.5–15 mg PO or Hydromorphone 2 mg PO';
+        mathContainer.classList.add('hidden');
+        renderTimerProtocol('IV');
+        return;
+      }
+
+      // Opioid-Tolerant 5-step calculation
+      mathContainer.classList.remove('hidden');
+      doseValueDisplay.className = 'text-3xl sm:text-4xl font-extrabold text-slate-900';
+
+      // (1) 24-hr PO MEDD -> (2) 10-15% baseline breakthrough
+      const baseLowMedd = medd * 0.10;
+      const baseHighMedd = medd * 0.15;
+
+      // (3) Crisis escalation (+50% to +100% if acute pain crisis >7/10)
+      let escalatedLowMedd = baseLowMedd;
+      let escalatedHighMedd = baseHighMedd;
+      if (state.severity === 'crisis') {
+        escalatedLowMedd = baseLowMedd * 1.5;   // +50%
+        escalatedHighMedd = baseHighMedd * 2.0; // +100%
+        recBadge.textContent = 'ACUTE CRISIS (+50–100%)';
+        recBadge.className = 'bg-red-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md shrink-0';
+      } else {
+        recBadge.textContent = 'MODERATE (10–15% MEDD)';
+        recBadge.className = 'bg-amber-500 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-md shrink-0';
+      }
+
+      // (4) Equianalgesic conversion to target drug/route
+      const equivLowTarget = escalatedLowMedd / targetDrug.meddDivisor;
+      const equivHighTarget = escalatedHighMedd / targetDrug.meddDivisor;
+
+      // (5) Cross-tolerance adjustment (if rotating to different opioid: 25-50% reduction -> 50-75% of equianalgesic dose)
+      let finalLowTarget = equivLowTarget;
+      let finalHighTarget = equivHighTarget;
+      if (state.crossTolerance === 'yes') {
+        if (state.severity === 'crisis') {
+          // ~75% is often appropriate during an acute crisis (25% reduction)
+          finalLowTarget = equivLowTarget * 0.75;
+          finalHighTarget = equivHighTarget * 0.75;
+        } else {
+          finalLowTarget = equivLowTarget * 0.50;
+          finalHighTarget = equivHighTarget * 0.75;
+        }
+      }
+
+      const roundedLow = roundClinicalDose(finalLowTarget, targetDrug);
+      const roundedHigh = Math.max(roundedLow, roundClinicalDose(finalHighTarget, targetDrug));
+
+      recTitle.textContent = `Recommended ${targetDrug.name} Breakthrough Dose`;
+      doseDrugLabel.textContent = `${targetDrug.name} (${targetDrug.ratioText})`;
+
+      const doseRangeStr = roundedLow === roundedHigh
+        ? `${formatNumber(roundedLow)} ${targetDrug.unit} ${targetDrug.route}`
+        : `${formatNumber(roundedLow)} – ${formatNumber(roundedHigh)} ${targetDrug.unit} ${targetDrug.route}`;
+
+      doseValueDisplay.textContent = doseRangeStr;
+      doseSubtext.textContent = targetDrug.route === 'IV'
+        ? 'Single IV bolus • Peak effect 15–30 min • Reassess at 15–30 min'
+        : 'Single PO immediate-release dose • Peak effect 60 min • Reassess at 45–60 min';
+
+      // Build transparent 5-step math breakdown
+      const stepsHtml = [
+        `<li><strong>24-Hr Baseline Exposure:</strong> ${formatNumber(medd)} mg PO MEDD</li>`,
+        `<li><strong>Standard 10–15% Breakthrough:</strong> ${formatNumber(baseLowMedd)} – ${formatNumber(baseHighMedd)} mg PO MEDD</li>`
+      ];
+
+      if (state.severity === 'crisis') {
+        stepsHtml.push(
+          `<li><strong>Crisis Escalation (+50–100% for pain &gt;7/10):</strong> ${formatNumber(escalatedLowMedd)} – ${formatNumber(escalatedHighMedd)} mg PO MEDD</li>`
+        );
+      } else {
+        stepsHtml.push(
+          `<li><strong>Severity Adjustment (Moderate 4–7/10):</strong> No crisis boost applied (${formatNumber(escalatedLowMedd)} – ${formatNumber(escalatedHighMedd)} mg PO MEDD)</li>`
+        );
+      }
+
+      stepsHtml.push(
+        `<li><strong>Equianalgesic Conversion to ${targetDrug.name}:</strong> ${formatNumber(equivLowTarget)} – ${formatNumber(equivHighTarget)} ${targetDrug.unit}</li>`
+      );
+
+      if (state.crossTolerance === 'yes') {
+        const ctDesc = state.severity === 'crisis'
+          ? '25% reduction (starting at ~75% equianalgesic dose for acute crisis)'
+          : '25–50% reduction (starting at 50–75% equianalgesic dose)';
+        stepsHtml.push(
+          `<li><strong>Incomplete Cross-Tolerance (${ctDesc}):</strong> ${formatNumber(finalLowTarget)} – ${formatNumber(finalHighTarget)} ${targetDrug.unit} → clinically rounded to <strong>${doseRangeStr}</strong></li>`
+        );
+      } else {
+        stepsHtml.push(
+          `<li><strong>Cross-Tolerance (Same Opioid Molecule):</strong> 100% equianalgesic conversion → clinically rounded to <strong>${doseRangeStr}</strong></li>`
+        );
+      }
+
+      mathList.innerHTML = stepsHtml.join('');
+      renderTimerProtocol(targetDrug.route);
+    }
+
+    function renderTimerProtocol(route) {
+      const pill = document.getElementById('route-pill');
+      const box = document.getElementById('timer-protocol-box');
+
+      if (route === 'IV') {
+        pill.textContent = 'IV PUSH PROTOCOL';
+        pill.className = 'self-start sm:self-center bg-clinical-navy text-white text-xs font-bold px-2.5 py-1 rounded-md';
+        box.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Onset of Action</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">5 – 10 min</div>
+            <div class="text-xs text-slate-600 mt-0.5">Initial analgesia begins</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Peak Effect</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">15 – 30 min</div>
+            <div class="text-xs text-slate-600 mt-0.5">Maximal analgesic &amp; sedative effect</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-clinical-tealLight border-2 border-clinical-teal">
+            <div class="text-[11px] font-bold uppercase text-clinical-teal">Target Reassessment</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">At 15 – 30 min</div>
+            <div class="text-xs text-slate-700 mt-0.5">Reassess pain &amp; sedation/RR</div>
+          </div>
+        `;
+      } else {
+        pill.textContent = 'PO IR PROTOCOL';
+        pill.className = 'self-start sm:self-center bg-slate-700 text-white text-xs font-bold px-2.5 py-1 rounded-md';
+        box.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Onset of Action</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">20 – 30 min</div>
+            <div class="text-xs text-slate-600 mt-0.5">GI absorption &amp; initial relief</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Peak Effect</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">~60 min</div>
+            <div class="text-xs text-slate-600 mt-0.5">Maximal PO IR effect</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-clinical-tealLight border-2 border-clinical-teal">
+            <div class="text-[11px] font-bold uppercase text-clinical-teal">Target Reassessment</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">At 45 – 60 min</div>
+            <div class="text-xs text-slate-700 mt-0.5">Switch to IV if severe crisis persists</div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // Bedside Reassessment Countdown Timer Logic
+    // =========================================================================
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerState.remainingSeconds / 60);
+      const secs = timerState.remainingSeconds % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const displayEl = document.getElementById('countdown-display');
+      displayEl.textContent = formatted;
+
+      if (timerState.remainingSeconds === 0) {
+        displayEl.classList.remove('text-white', 'text-teal-300');
+        displayEl.classList.add('text-amber-400');
+      } else if (timerState.isRunning) {
+        displayEl.classList.remove('text-white', 'text-amber-400');
+        displayEl.classList.add('text-teal-300');
+      } else {
+        displayEl.classList.remove('text-teal-300', 'text-amber-400');
+        displayEl.classList.add('text-white');
+      }
+    }
+
+    function startCountdown(minutes) {
+      clearInterval(timerState.intervalId);
+      timerState.initialSeconds = minutes * 60;
+      timerState.remainingSeconds = minutes * 60;
+      timerState.isRunning = true;
+      document.getElementById('timer-status-text').textContent = `Running ${minutes}-minute bedside reassessment countdown...`;
+      updateTimerDisplay();
+
+      timerState.intervalId = setInterval(() => {
+        if (timerState.remainingSeconds > 0) {
+          timerState.remainingSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerState.intervalId);
+          timerState.isRunning = false;
+          document.getElementById('timer-status-text').textContent = 'Time elapsed — Reassess pain score, sedation & respiratory rate now.';
+          updateTimerDisplay();
+          showToast('Reassessment Timer Complete: Reassess pain score and respiratory/sedation status now.', 'success');
+        }
+      }, 1000);
+    }
+
+    function togglePauseCountdown() {
+      if (timerState.remainingSeconds === 0) return;
+      if (timerState.isRunning) {
+        clearInterval(timerState.intervalId);
+        timerState.isRunning = false;
+        document.getElementById('timer-status-text').textContent = 'Timer paused.';
+      } else {
+        timerState.isRunning = true;
+        document.getElementById('timer-status-text').textContent = 'Countdown resumed...';
+        timerState.intervalId = setInterval(() => {
+          if (timerState.remainingSeconds > 0) {
+            timerState.remainingSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerState.intervalId);
+            timerState.isRunning = false;
+            document.getElementById('timer-status-text').textContent = 'Time elapsed — Reassess pain score, sedation & respiratory rate now.';
+            updateTimerDisplay();
+            showToast('Reassessment Timer Complete: Reassess pain score and respiratory/sedation status now.', 'success');
+          }
+        }, 1000);
+      }
+      updateTimerDisplay();
+    }
+
+    function clearCountdown() {
+      clearInterval(timerState.intervalId);
+      timerState.isRunning = false;
+      timerState.remainingSeconds = timerState.initialSeconds;
+      document.getElementById('timer-status-text').textContent = 'Select a timer preset after administering dose';
+      updateTimerDisplay();
+    }
+
+    // =========================================================================
+    // Navigation & Reset
+    // =========================================================================
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+      document.getElementById('step-1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('step-2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('step-3').classList.toggle('hidden', stepNum !== 3);
+      document.getElementById('step-4').classList.toggle('hidden', stepNum !== 4);
+
+      renderStepper();
+      if (stepNum === 1) renderStep1();
+      if (stepNum === 2) renderStep2();
+      if (stepNum === 3) renderStep3();
+      if (stepNum === 4) renderStep4();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetApp() {
+      clearCountdown();
+      state = {
+        currentStep: 1,
+        tolerance: 'tolerant',
+        organs: { normal: true, aki: false, hepatic: false },
+        regimen: [{ id: 1, drugId: 'oxycodone_po', dose: '' }],
+        nextRowId: 2,
+        severity: 'crisis',
+        targetDrugId: 'hydromorphone_iv',
+        crossTolerance: 'yes',
+        crossToleranceAutoDetected: false
+      };
+      goToStep(1);
+      showToast('Calculator reset for next patient.', 'info');
+    }
+
+    // =========================================================================
+    // Event Listeners & Initialization
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Step 1 Tolerance Buttons
+      document.querySelectorAll('.tolerance-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tolerance = btn.getAttribute('data-tolerance');
+          renderStep1();
+          renderStepper();
+        });
+      });
+
+      // Step 1 Organ Checkboxes
+      const cbNormal = document.getElementById('organ-normal');
+      const cbAki = document.getElementById('organ-aki');
+      const cbHepatic = document.getElementById('organ-hepatic');
+
+      cbNormal.addEventListener('change', () => {
+        if (cbNormal.checked) {
+          state.organs = { normal: true, aki: false, hepatic: false };
+        } else if (!cbAki.checked && !cbHepatic.checked) {
+          state.organs.normal = true;
+        }
+        renderStep1();
+      });
+
+      [cbAki, cbHepatic].forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.organs.aki = cbAki.checked;
+          state.organs.hepatic = cbHepatic.checked;
+          state.organs.normal = !state.organs.aki && !state.organs.hepatic;
+          if (state.organs.aki && (state.targetDrugId === 'morphine_iv' || state.targetDrugId === 'morphine_po')) {
+            state.targetDrugId = 'fentanyl_iv';
+          }
+          renderStep1();
+        });
+      });
+
+      // Step 1 Next
+      document.getElementById('btn-step1-next').addEventListener('click', () => {
+        if (state.tolerance === 'naive') {
+          goToStep(4);
+        } else {
+          goToStep(2);
+        }
+      });
+
+      // Step 2 Add Opioid Row
+      document.getElementById('btn-add-opioid').addEventListener('click', () => {
+        state.regimen.push({
+          id: state.nextRowId++,
+          drugId: 'hydromorphone_po',
+          dose: ''
+        });
+        renderStep2();
+      });
+
+      // Step 2 Next
+      document.getElementById('btn-step2-next').addEventListener('click', () => {
+        const { total, hasMethadone } = calculateTotalMEDD();
+        if (total <= 0 && !hasMethadone) {
+          showToast('Please enter at least one home opioid dose (>0) taken over the past 24 hours.', 'error');
+          return;
+        }
+        syncCrossToleranceDefault();
+        goToStep(3);
+      });
+
+      // Step 3 Severity Buttons
+      document.querySelectorAll('.severity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.severity = btn.getAttribute('data-severity');
+          renderStep3();
+        });
+      });
+
+      // Step 3 Cross-Tolerance Buttons
+      document.querySelectorAll('.crosstol-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.crossTolerance = btn.getAttribute('data-crosstol');
+          state.crossToleranceAutoDetected = false;
+          renderStep3();
+        });
+      });
+
+      // Step 3 Next
+      document.getElementById('btn-step3-next').addEventListener('click', () => {
+        goToStep(4);
+      });
+
+      // Back Navigation
+      document.querySelectorAll('.nav-back-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dest = parseInt(btn.getAttribute('data-goto'), 10);
+          goToStep(dest);
+        });
+      });
+
+      document.getElementById('btn-step4-back').addEventListener('click', () => {
+        if (state.tolerance === 'naive') {
+          goToStep(1);
+        } else {
+          goToStep(3);
+        }
+      });
+
+      // Reset Buttons
+      document.getElementById('btn-reset').addEventListener('click', resetApp);
+      document.getElementById('btn-start-new').addEventListener('click', resetApp);
+
+      // Bedside Timer Controls
+      document.getElementById('btn-timer-15').addEventListener('click', () => startCountdown(15));
+      document.getElementById('btn-timer-30').addEventListener('click', () => startCountdown(30));
+      document.getElementById('btn-timer-pause').addEventListener('click', togglePauseCountdown);
+      document.getElementById('btn-timer-clear').addEventListener('click', clearCountdown);
+
+      // Equianalgesic Reference Modal
+      const refModal = document.getElementById('ref-modal');
+      document.getElementById('btn-open-ref').addEventListener('click', () => {
+        refModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-ref').addEventListener('click', () => {
+        refModal.classList.add('hidden');
+      });
+      refModal.addEventListener('click', (e) => {
+        if (e.target === refModal) refModal.classList.add('hidden');
+      });
+
+      // Copy De-Identified Calculation Summary
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const targetDrug = TARGET_ANALGESICS.find(d => d.id === state.targetDrugId) || TARGET_ANALGESICS[0];
+        const { total: medd } = calculateTotalMEDD();
+        const doseDisplay = document.getElementById('dose-value-display').textContent.trim();
+
+        const organList = [];
+        if (state.organs.aki) organList.push('AKI/Renal Impairment (CrCl <30 mL/min)');
+        if (state.organs.hepatic) organList.push('Hepatic Impairment');
+        const organStr = organList.length ? organList.join(', ') : 'Normal Renal/Hepatic Function';
+
+        const summaryLines = [
+          'ED Acute Cancer Pain Calculation Summary (De-Identified)',
+          `• Tolerance Status: ${state.tolerance === 'naive' ? 'Opioid-Naïve' : `Opioid-Tolerant (24-Hr Baseline: ${formatNumber(medd)} mg PO MEDD)`}`,
+          `• Organ Screen: ${organStr}`
+        ];
+
+        if (state.tolerance === 'tolerant') {
+          summaryLines.push(
+            `• Pain Severity: ${state.severity === 'crisis' ? 'Acute Pain Crisis (>7/10, +50–100% escalation)' : 'Moderate Breakthrough (4–7/10, 10–15% MEDD)'}`,
+            `• Cross-Tolerance: ${state.crossTolerance === 'yes' ? 'Rotating to different opioid (reduced for incomplete cross-tolerance)' : 'Same opioid molecule (100% equianalgesic conversion)'}`,
+            `• Calculated Single Breakthrough Dose: ${doseDisplay}`
+          );
+        } else {
+          summaryLines.push(`• Starting Analgesia Options: ${doseDisplay}`);
+        }
+
+        summaryLines.push(
+          targetDrug.route === 'IV' || state.tolerance === 'naive'
+            ? '• Reassessment Plan: IV onset 5–10 min, peak 15–30 min; reassess pain & sedation/RR at 15–30 min.'
+            : '• Reassessment Plan: PO onset 20–30 min, peak ~60 min; reassess pain & sedation/RR at 45–60 min.'
+        );
+
+        const textToCopy = summaryLines.join('\n');
+        const textArea = document.createElement('textarea');
+        textArea.value = textToCopy;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('De-identified calculation summary copied to clipboard.', 'success');
+        } catch (err) {
+          showToast('Unable to copy automatically—please select and copy manually.', 'error');
+        }
+        document.body.removeChild(textArea);
+      });
+
+      // Initial render
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
